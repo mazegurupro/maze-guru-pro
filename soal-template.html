@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soal Siswa</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+<h2>Soal Ujian</h2>
+<div id="timerBox">Waktu: <span id="timer">00:00</span></div>
+
+<form id="formSoal"></form>
+
+<button class="green" onclick="kirim()">Kirim Jawaban</button>
+</div>
+
+<script>
+let soal = SOAL_DATA;        // diganti otomatis
+let waGuru = WA_GURU;        // diganti otomatis
+let durasi = DURASI;         // diganti otomatis
+
+let sisa = durasi * 60;
+
+// ==================== TIMER ======================
+function mulaiTimer() {
+    let x = setInterval(() => {
+        let m = Math.floor(sisa / 60);
+        let s = sisa % 60;
+        document.getElementById("timer").innerText =
+            String(m).padStart(2,'0') + ":" + String(s).padStart(2,'0');
+
+        if (sisa <= 0) {
+            clearInterval(x);
+            alert("Waktu habis! Jawaban langsung dikirim.");
+            kirim();
+        }
+        sisa--;
+    }, 1000);
+}
+
+// ==================== RENDER SOAL ======================
+function renderSoal() {
+    let div = document.getElementById("formSoal");
+
+    soal.forEach((s, i) => {
+        div.innerHTML += `<p><b>${i+1}. ${s.text}</b></p>`;
+
+        if (s.img) {
+            div.innerHTML += `<img src="${s.img}" class="imgSoal"><br>`;
+        }
+
+        if (s.type === "essai") {
+            div.innerHTML += `<textarea name="j${i}"></textarea>`;
+        } else {
+            div.innerHTML += `
+            <label><input type="radio" name="j${i}" value="A"> A. ${s.A}</label><br>
+            <label><input type="radio" name="j${i}" value="B"> B. ${s.B}</label><br>
+            <label><input type="radio" name="j${i}" value="C"> C. ${s.C}</label><br>
+            <label><input type="radio" name="j${i}" value="D"> D. ${s.D}</label><br><br>`;
+        }
+    });
+}
+
+// ==================== SKOR OTOMATIS ======================
+function hitungSkor(data) {
+    let benar = 0;
+
+    soal.forEach((s, i) => {
+        if (s.type === "pg") {
+            if (data.get("j"+i) === s.jawaban) benar++;
+        }
+    });
+
+    let totalPG = soal.filter(s => s.type === "pg").length;
+    return `${benar} dari ${totalPG}`;
+}
+
+// ==================== KIRIM WA ======================
+function kirim() {
+    let data = new FormData(document.getElementById("formSoal"));
+    let teks = "Hasil ujian:%0A%0A";
+
+    soal.forEach((s, i) => {
+        teks += `${i+1}. ${data.get("j"+i) || "(kosong)"}%0A`;
+    });
+
+    teks += `%0ASkor PG: ${hitungSkor(data)}`;
+
+    window.open(`https://wa.me/${waGuru}?text=` + teks);
+}
+
+renderSoal();
+mulaiTimer();
+</script>
+
+</body>
+</html>

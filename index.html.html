@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pembuat Soal | Guru</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+
+<!-- SheetJS untuk import Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+</head>
+<body>
+
+<div class="container">
+<h2>Aplikasi Pembuat Soal</h2>
+
+<label>Nomor WhatsApp Guru (tanpa 0 / +62)</label>
+<input id="waGuru" placeholder="81234567890">
+
+<label>Durasi Waktu (menit)</label>
+<input id="durasi" type="number" min="1" placeholder="Contoh: 30">
+
+<button class="green" onclick="addEssai()">Tambah Soal Essai</button>
+<button class="green" onclick="addPG()">Tambah Soal Pilihan Ganda</button>
+<button class="green" onclick="document.getElementById('excelInput').click()">Import Excel</button>
+<input type="file" id="excelInput" accept=".xlsx" style="display:none" onchange="importExcel(event)">
+
+<div id="listSoal"></div>
+
+<hr>
+
+<button class="green" onclick="exportSoal()">Export Soal (soal.html)</button>
+<button onclick="saveBackup()">Backup JSON</button>
+
+<button class="orange" onclick="document.getElementById('backupInput').click()">Buka Backup</button>
+<input type="file" id="backupInput" accept=".json" style="display:none" onchange="loadBackup(event)">
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
